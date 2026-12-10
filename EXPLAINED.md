@@ -120,7 +120,7 @@ Example run in tensorgrad: `x` is `(1, 3)`, `W` is `(1, 3)` and `B` is `(2, 1)`,
 - `B.grad == [[3], [3]]`, because each `B` value was added to the 3 columns of its row.
 - `x.grad == [[2, 2, 2]]`, because each `x` value (times `W = 1`) appeared in both rows.
 
-Without unbroadcasting, the bias gradient would have shape `(N, out)` and the optimizer update
+Without unbroadcasting, the bias gradient would have shape `(N, out)` and the optimiser update
 would fail or, worse, broadcast silently. When `unbroadcast` was deliberately broken in a mutation
 test, 17 tests failed.
 
@@ -169,9 +169,9 @@ For a standalone `softmax` the backward is the Jacobian-vector product
 `s * (g - Σ g·s)`. For `log_softmax` it is `g - s * Σ g`. Both avoid building the full
 C×C Jacobian.
 
-## 6. How the optimizers work
+## 6. How the optimisers work
 
-All optimizers read `p.grad` and change `p.data` in place. Call `zero_grad()` before each
+All optimisers read `p.grad` and change `p.data` in place. Call `zero_grad()` before each
 `backward()`, because leaf gradients accumulate.
 
 **SGD:** `p ← p − lr · g`. Take a step downhill, scaled by the learning rate.
@@ -196,7 +196,7 @@ Dividing by `√v̂` gives each parameter its own step size. Parameters with lar
 gradients take smaller steps, and those with small, consistent gradients take larger ones. **Bias correction**
 is needed because `m` and `v` start at 0. Early on they are too small, and dividing by
 `1 − β^t` (which is small when `t` is small) scales them back up. `test_optimizer_trajectory_matches_torch`
-checks that all three optimizers follow `torch.optim` step for step.
+checks that all three optimisers follow `torch.optim` step for step.
 
 On the digits demo, Adam (lr 1e-3) reached 96.61% test accuracy and SGD with momentum
 (lr 0.05) reached 96.33% (see the README table).
@@ -244,8 +244,8 @@ SHA-256 against pinned values, and deletes the file and exits non-zero on a mism
 - `test_gradcheck.py` compares against central finite differences. Multiplying the output by a random `R`
   before summing tests the full Jacobian, not just one direction.
 - `test_vs_torch.py` uses the same cases in PyTorch float64 and requires a match to about 1e-10.
-- `test_core.py` covers behavior: stability with ±50,000 logits, gradient accumulation,
-  diamond graphs, deep graphs, `no_grad`, the nn layers, optimizers compared with `torch.optim`, and the DataLoader.
+- `test_core.py` covers behaviour: stability with ±50,000 logits, gradient accumulation,
+  diamond graphs, deep graphs, `no_grad`, the nn layers, optimisers compared with `torch.optim`, and the DataLoader.
 
 ## 8. Ten likely interview questions
 
@@ -281,10 +281,10 @@ fuse them: the rule is simple, cheap and numerically safe.
 **7. Explain momentum and Adam. When might you pick SGD + momentum over Adam?**
 Momentum keeps a decaying sum of gradients, which speeds up consistent directions and damps oscillation.
 Adam adds a per-parameter scale (the running RMS of the gradients) plus bias correction. Adam
-usually needs less tuning. Well-tuned SGD + momentum often generalizes slightly better on
-vision tasks and uses less optimizer memory (one buffer per parameter, versus two for Adam).
+usually needs less tuning. Well-tuned SGD + momentum often generalises slightly better on
+vision tasks and uses less optimiser memory (one buffer per parameter, versus two for Adam).
 
-**8. Why does weight initialization matter? What did you use?**
+**8. Why does weight initialisation matter? What did you use?**
 With poor scaling, activations and gradients shrink or blow up layer by layer
 (vanishing or exploding gradients). He/Kaiming init, `Var(W) = 2/fan_in`, keeps the variance roughly
 constant through ReLU layers. Here it is the uniform form `U(±√(6/fan_in))`.
@@ -295,9 +295,9 @@ inputs away from non-differentiable points. Also compare against a trusted frame
 checks have teeth, inject bugs on purpose and confirm the tests fail.
 
 **10. What costs memory in training, and how do real systems reduce it?**
-Activations saved for the backward pass, gradients and optimizer state (Adam keeps 2 extra
+Activations saved for the backward pass, gradients and optimiser state (Adam keeps 2 extra
 copies of the weights). Real systems use mixed precision (fp16/bf16), activation
 checkpointing (recompute activations instead of storing them), gradient accumulation for large
-effective batches, and sharding optimizer state across devices (ZeRO/FSDP). This is where
+effective batches, and sharding optimiser state across devices (ZeRO/FSDP). This is where
 ML fundamentals meet AI infrastructure: GPU memory, not compute, is often the
 limiting factor.

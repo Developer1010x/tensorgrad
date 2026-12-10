@@ -89,7 +89,7 @@ Dataset: [UCI Optical Recognition of Handwritten Digits](https://archive.ics.uci
 Model: MLP 64 → 128 → 64 → 10 with ReLU (17,226 parameters), batch size 64, 30 epochs.
 Measured on an Apple M4, CPU only, with `scripts/train_digits.py`:
 
-| Optimizer | Seed | Final train loss | Test accuracy | Training time |
+| Optimiser | Seed | Final train loss | Test accuracy | Training time |
 |-----------|------|------------------|---------------|---------------|
 | Adam, lr 1e-3 | 0 | 0.0078 | **96.61%** (1736/1797) | 2.26 s |
 | Adam, lr 1e-3 | 1 | — | 96.72% (1738/1797) | 2.07 s |
@@ -116,7 +116,7 @@ TEST ACCURACY 0.9661  (1736/1797)
 ```
 
 Train accuracy reaches 99.95% while test accuracy stays around 96.5%. The model overfits a little,
-and the code has no regularization (see limitations).
+and the code has no regularisation (see limitations).
 
 ### How the gradients are tested
 
@@ -125,7 +125,7 @@ and the code has no regularization (see limitations).
   match the analytic gradient (rtol 1e-5).
 - **PyTorch oracle:** the same 34 cases run in float64 with 3 seeds. Forward outputs and
   gradients must match `torch` to rtol 1e-10.
-- **Optimizers:** 10 steps of `SGD`, `SGD(momentum)` and `Adam` must follow the same
+- **Optimisers:** 10 steps of `SGD`, `SGD(momentum)` and `Adam` must follow the same
   parameter trajectory as `torch.optim` (rtol 1e-9).
 - **Do the tests catch bugs?** Five deliberate bugs were injected one at a time into a copy of `tensor.py`
   (unbroadcast that skips size-1 axes, a wrong softmax backward, a wrong tanh derivative, matmul
@@ -135,12 +135,12 @@ and the code has no regularization (see limitations).
 ## Limitations
 
 - **CPU and float64 only.** No GPU, no float32/float16, no kernel fusion. The aim is to make the
-  math visible, not to be fast.
+  maths visible, not to be fast.
 - **No higher-order gradients.** Backward rules work on raw NumPy arrays, so you cannot
   differentiate a gradient.
 - **Small op set.** `pow` takes only a constant exponent. `matmul` needs ≥2-D inputs. No
   indexing/slicing, concatenation, `max` as a differentiable op, convolution or dropout.
-- **No regularization or learning-rate schedule** (no weight decay, dropout or early stopping).
+- **No regularisation or learning-rate schedule** (no weight decay, dropout or early stopping).
 - **Small dataset.** 8x8 digits is much easier than 28x28 MNIST, so 96–97% is not a
   state-of-the-art claim. It shows that the engine trains a real classifier end to end.
 - **Checksums are trust-on-first-use.** The pinned SHA-256 values in `download_digits.py` were
@@ -148,5 +148,10 @@ and the code has no regularization (see limitations).
   but they do not prove the original file was authentic.
 - `backward()` keeps the whole graph in memory until the output is garbage collected, and leaf
   gradients accumulate until `zero_grad()` is called (the same as PyTorch).
+
+## Documentation
+
+- [Requirements](docs/REQUIREMENTS.md)
+- [Design](docs/DESIGN.md)
 
 See [EXPLAINED.md](EXPLAINED.md) for a walkthrough of how the engine works.
